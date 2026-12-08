@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="یادآور کانفیگ" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>مدیریت کانفیگ‌ها و یادآور انقضا</title>
+
+  <!-- آیکون برای صفحه اصلی آیفون (Add to Home Screen) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%232563eb%22/><text x=%2250%22 y=%2268%22 font-size=%2255%22 text-anchor=%22middle%22 fill=%22white%22>⏳</text></svg>" />
+
+  <!-- فونت وزیر -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top, 20px) 16px env(safe-area-inset-bottom, 32px);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 12px 0 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .alert-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--warning);
+      color: #fde68a;
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      line-height: 1.65;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    input[dir="ltr"] {
+      text-align: left;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      background: var(--primary-hover);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tool-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .tool-btn:active {
+      background: var(--card-hover);
+      color: #fff;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .item-card.urgent {
+      border-color: var(--warning);
+      background: linear-gradient(145deg, #1e293b, #2c2217);
+    }
+
+    .item-card.expired {
+      border-color: var(--danger);
+      opacity: 0.85;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+
+    .badge-warn {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+    }
+
+    .badge-exp {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .item-link {
+      background: #0f172a;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      color: #93c5fd;
+      word-break: break-all;
+      direction: ltr;
+      text-align: left;
+      margin-bottom: 10px;
+      border: 1px solid #1e293b;
+    }
+
+    .item-dates {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .item-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-sm:active {
+      background: var(--card-hover);
+    }
+
+    .btn-del {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #334155;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      transition: transform 0.3s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⏳ مدیریت کانفیگ و یادآور انقضا</h1>
+      <p>محاسبه خودکار روزهای باقیمانده و هشدار ۱ روز مانده به پایان</p>
+    </header>
+
+    <div id="urgentBanner" class="alert-banner"></div>
+
+    <div class="toolbar">
+      <button id="notifBtn" class="tool-btn" onclick="requestNotifPermission()">🔔 فعال‌سازی نوتیفیکیشن</button>
+      <button class="tool-btn" onclick="exportBackup()">📤 خروجی پشتیبان</button>
+      <button class="tool-btn" onclick="document.getElementById('importFile').click()">📥 بازیابی</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    </div>
+
+    <div class="card">
+      <div class="form-group">
+        <label for="cfgName">نام کانفیگ</label>
+        <input type="text" id="cfgName" placeholder="مثلاً: سرور آلمان یا اشتراک شخصی" />
+      </div>
+
+      <div class="form-group">
+        <label for="cfgLink">لینک یا متن کانفیگ</label>
+        <input type="text" id="cfgLink" dir="ltr" placeholder="vless://... یا https://..." />
+      </div>
+
+      <div class="form-group">
+        <label for="cfgDays">تعداد روز باقیمانده</label>
+        <input type="number" id="cfgDays" inputmode="numeric" min="1" placeholder="مثلاً: 30" />
+      </div>
+
+      <button class="btn-primary" onclick="addConfig()">+ افزودن کانفیگ</button>
+    </div>
+
+    <div class="list-header">
+      <span>لیست کانفیگ‌های ثبت‌شده</span>
+      <span id="countLabel">۰ مورد</span>
+    </div>
+
+    <div id="configList"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ios_config_reminders_v2';
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    let configs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    // ساخت Manifest داینامیک برای نصب روی صفحه اصلی آیفون (PWA)
+    const manifest = {
+      name: "مدیریت کانفیگ و یادآور",
+      short_name: "یادآور کانفیگ",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0f172a",
+      theme_color: "#0f172a",
+      icons: [{
+        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232563eb'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white'>⏳</text></svg>",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function formatPersianDate(timestamp) {
+      return new Intl.DateTimeFormat('fa-IR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date(timestamp));
+    }
+
+    function requestNotifPermission() {
+      if (!('Notification' in window)) {
+        showToast('برای نوتیفیکیشن در آیفون، ابتدا سایت را Add to Home Screen کنید');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+          showToast('مجوز نوتیفیکیشن فعال شد!');
+          document.getElementById('notifBtn').style.display = 'none';
+          checkReminders(true);
+        } else {
+          showToast('دسترسی نوتیفیکیشن رد شد');
+        }
+      });
+    }
+
+    function addConfig() {
+      const name = document.getElementById('cfgName').value.trim();
+      const link = document.getElementById('cfgLink').value.trim();
+      const days = parseInt(document.getElementById('cfgDays').value.trim(), 10);
+
+      if (!name || !link || isNaN(days) || days <= 0) {
+        showToast('لطفاً همه فیلدها را درست پر کنید');
+        return;
+      }
+
+      const now = Date.now();
+      // ذخیره زمان دقیق انقضا تا با گذشت هر روز، روزهای باقیمانده خودکار کم شوند
+      const expiryTime = now + (days * ONE_DAY_MS);
+
+      const newItem = {
+        id: now,
+        name,
+        link,
+        initialDays: days,
+        createdAt: now,
+        expiresAt: expiryTime,
+        notified: false
+      };
+
+      configs.unshift(newItem);
+      saveAndRender();
+
+      document.getElementById('cfgName').value = '';
+      document.getElementById('cfgLink').value = '';
+      document.getElementById('cfgDays').value = '';
+
+      showToast('کانفیگ ثبت شد!');
+      checkReminders(true);
+    }
+
+    function deleteConfig(id) {
+      if (!confirm('این کانفیگ حذف شود؟')) return;
+      configs = configs.filter(item => item.id !== id);
+      saveAndRender();
+      showToast('حذف شد');
+    }
+
+    function copyLink(id) {
+      const item = configs.find(c => c.id === id);
+      if (!item) return;
+      navigator.clipboard.writeText(item.link).then(() => {
+        showToast('کانفیگ کپی شد!');
+      }).catch(() => {
+        showToast('خطا در کپی کردن');
+      });
+    }
+
+    // ساخت فایل تقویم iOS (.ics) برای آلارم قطعی ۱ روز مانده به انقضا در پس‌زمینه آیفون
+    function downloadCalendarAlarm(id) {
+      const item = configs.find(c => c.id === id);
+      if (!item) return;
+
+      let alarmDate = new Date(item.expiresAt - ONE_DAY_MS);
+      if (alarmDate.getTime() <= Date.now()) {
+        alarmDate = new Date(Date.now() + 5 * 60 * 1000);
+      }
+
+      const pad = n => String(n).padStart(2, '0');
+      const formatICSDate = d =>
+        d.getUTCFullYear() +
+        pad(d.getUTCMonth() + 1) +
+        pad(d.getUTCDate()) + 'T' +
+        pad(d.getUTCHours()) +
+        pad(d.getUTCMinutes()) +
+        pad(d.getUTCSeconds()) + 'Z';
+
+      const startStr = formatICSDate(alarmDate);
+      const endStr = formatICSDate(new Date(alarmDate.getTime() + 15 * 60 * 1000));
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//ConfigReminder//FA',
+        'BEGIN:VEVENT',
+        `UID:${item.id}@configreminder`,
+        `DTSTAMP:${formatICSDate(new Date())}`,
+        `DTSTART:${startStr}`,
+        `DTEND:${endStr}`,
+        `SUMMARY:⏳ پایان مهلت کانفیگ: ${item.name} (۱ روز مانده)`,
+        `DESCRIPTION:لینک کانفیگ: ${item.link}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:کانفیگ ${item.name} فقط ۱ روز دیگه تمومه!`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reminder-${item.id}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(configs, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `configs-backup-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            configs = imported;
+            saveAndRender();
+            showToast('اطلاعات با موفقیت بازیابی شد');
+          }
+        } catch {
+          showToast('فایل پشتیبان معتبر نیست');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function checkReminders(forceNotify = false) {
+      const now = Date.now();
+      const urgentItems = [];
+
+      configs.forEach(item => {
+        const remainingMs = item.expiresAt - now;
+        if (remainingMs > 0 && remainingMs <= ONE_DAY_MS) {
+          urgentItems.push(item.name);
+
+          if (('Notification' in window) && Notification.permission === 'granted' && (!item.notified || forceNotify)) {
+            new Notification('⏳ هشدار پایان مهلت (۱ روز مانده)', {
+              body: `کانفیگ «${item.name}» فقط ۱ روز دیگه تمومه!`
+            });
+            item.notified = true;
+          }
+        }
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(configs));
+
+      const banner = document.getElementById('urgentBanner');
+      if (urgentItems.length > 0) {
+        banner.style.display = 'block';
+        banner.innerHTML = `⚠️ <strong>توجه:</strong> مهلت کانفیگ‌های زیر کمتر از ۱ روز باقی مانده است:<br>• ${urgentItems.join('<br>• ')}`;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function saveAndRender() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(configs));
+      renderList();
+      checkReminders(false);
+    }
+
+    function renderList() {
+      const listEl = document.getElementById('configList');
+      document.getElementById('countLabel').textContent = `${configs.length} مورد`;
+
+      if (configs.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">هنوز هیچ کانفیگی ثبت نشده است.</div>';
+        return;
+      }
+
+      const now = Date.now();
+
+      listEl.innerHTML = configs.map(item => {
+        // محاسبه لحظه‌ای اختلاف بین زمان انقضا و زمان فعلی
+        const diffMs = item.expiresAt - now;
+        const diffDays = Math.ceil(diffMs / ONE_DAY_MS);
+
+        let cardClass = 'item-card';
+        let badgeClass = 'badge badge-ok';
+        let badgeText = `${diffDays} روز مانده`;
+
+        if (diffMs <= 0) {
+          cardClass += ' expired';
+          badgeClass = 'badge badge-exp';
+          badgeText = 'منقضی شده';
+        } else if (diffMs <= ONE_DAY_MS) {
+          cardClass += ' urgent';
+          badgeClass = 'badge badge-warn';
+          badgeText = 'کمتر از ۱ روز مانده!';
+        }
+
+        return `
+          <div class="${cardClass}">
+            <div class="item-top">
+              <span class="item-title">${item.name}</span>
+              <span class="${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="item-link">${item.link}</div>
+            <div class="item-dates">
+              <span>ثبت: ${formatPersianDate(item.createdAt)}</span>
+              <span>انقضا: ${formatPersianDate(item.expiresAt)}</span>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm" onclick="copyLink(${item.id})">📋 کپی لینک</button>
+              <button class="btn-sm" onclick="downloadCalendarAlarm(${item.id})">📅 آلارم آیفون</button>
+              <button class="btn-sm btn-del" onclick="deleteConfig(${item.id})">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if (!('Notification' in window) || Notification.permission === 'granted') {
+      document.getElementById('notifBtn').style.display = 'none';
+    }
+
+    // به‌روزرسانی خودکار لیست به محض بازگشت کاربر به برنامه
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        renderList();
+        checkReminders(false);
+      }
+    });
+
+    renderList();
+    checkReminders(false);
+    setInterval(() => {
+      renderList();
+      checkReminders(false);
+    }, 60000);
+  </script>
+</body>
+</html>
